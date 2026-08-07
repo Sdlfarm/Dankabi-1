@@ -1,10 +1,14 @@
-from kivy.app import App
+     from kivy.app import App
 from kivy.uix.screenmanager import ScreenManager, Screen
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
 from kivy.uix.textinput import TextInput
 from kivy.uix.button import Button
 from kivy.uix.popup import Popup
+from security import VaultSecurity
+
+# Global variable don riƙe garkuwar tsaro idan an buɗe app
+vault_sec = None
 
 # 1. Shafin Shigar da PIN Code (Lock Screen)
 class PinScreen(Screen):
@@ -20,7 +24,7 @@ class PinScreen(Screen):
         )
         
         self.pin_input = TextInput(
-            hint_text="Shigar da PIN dinka (default: 1234)", 
+            hint_text="Shigar da PIN (default: 1234)", 
             password=True, 
             multiline=False,
             input_filter='int',
@@ -41,14 +45,21 @@ class PinScreen(Screen):
         self.add_widget(layout)
 
     def verify_pin(self, instance):
-        # Mafi sauƙin PIN na gwaji (1234)
-        if self.pin_input.text == "1234":
+        global vault_sec
+        pin = self.pin_input.text
+        
+        # Saita PIN na gwaji
+        if pin == "1234":
+            # Kunna garkuwar AES Encryption da wannan PIN din
+            vault_sec = VaultSecurity(pin)
             self.manager.current = 'dashboard'
             self.pin_input.text = ""
         else:
-            popup = Popup(title='Kuskure!',
-                          content=Label(text='PIN din da ka sa ba daidai ba ne!'),
-                          size_hint=(0.8, 0.4))
+            popup = Popup(
+                title='Kuskure!',
+                content=Label(text='PIN din da ka sa ba daidai ba ne!'),
+                size_hint=(0.8, 0.4)
+            )
             popup.open()
 
 # 2. Babban Shafin App (Dashboard)
@@ -61,9 +72,9 @@ class DashboardScreen(Screen):
         layout.add_widget(header)
         
         # Maɓallan Ayyuka
-        btn_photos = Button(text="📷 Hotuna (Photos)")
-        btn_videos = Button(text="🎥 Bidiyoyi (Videos)")
-        btn_notes = Button(text="📝 Rubutun Sirri (Notes)")
+        btn_photos = Button(text="📷 Hotuna (Encrypted Photos)")
+        btn_videos = Button(text="🎥 Bidiyoyi (Encrypted Videos)")
+        btn_notes = Button(text="📝 Rubutun Sirri (Encrypted Notes)")
         btn_audio = Button(text="🎙️ Saututtuka & Audio Recorder")
         
         layout.add_widget(btn_photos)
@@ -79,6 +90,8 @@ class DashboardScreen(Screen):
         self.add_widget(layout)
 
     def lock_app(self, instance):
+        global vault_sec
+        vault_sec = None  # Cire garkuwa a kwakwalwar app din idan aka kulle
         self.manager.current = 'pin'
 
 # App din gaba ɗaya
