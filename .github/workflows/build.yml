@@ -24,24 +24,12 @@ jobs:
         distribution: 'temurin'
         java-version: '17'
 
-    # Saita Caching don gudu
-    - name: Cache Buildozer & Android SDK
-      uses: actions/cache@v3
-      with:
-        path: |
-          ~/.buildozer
-          .buildozer
-        key: ${{ runner.os }}-buildozer-${{ hashFiles('buildozer.spec') }}
-        restore-keys: |
-          ${{ runner.os }}-buildozer-
-
     - name: Install System Dependencies
       run: |
         sudo apt update
-        sudo apt install -y ccache git libffi-dev libssl-dev python3-pip zip unzip wget lld zlib1g-dev lib32z1
+        sudo apt install -y ccache git libffi-dev libssl-dev python3-pip zip unzip wget lld zlib1g-dev lib32z1 autoconf libtool pkg-config
         pip install --upgrade pip
-        pip install -r requirements.txt
-        pip install buildozer cython
+        pip install "cython<3.0.0" buildozer kivymd kivy pycryptodome
 
     - name: Build APK with Buildozer
       run: |
