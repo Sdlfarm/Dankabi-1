@@ -29,15 +29,14 @@ jobs:
         sudo apt update
         sudo apt install -y ccache git libffi-dev libssl-dev python3-pip zip unzip wget lld zlib1g-dev lib32z1 autoconf libtool pkg-config
         pip install --upgrade pip
-        pip install "cython<3.0.0" buildozer kivymd kivy pycryptodome
+        pip install "cython<3.0.0" buildozer kivymd kivy
 
     - name: Build APK with Buildozer
       run: |
-        yes | buildozer -v android debug
+        buildozer -v android debug
 
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
       with:
         name: Dankabi-Vault-APK
         path: bin/*.apk
-        
