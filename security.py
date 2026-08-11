@@ -1,26 +1,25 @@
+import base64
 import hashlib
-from Crypto.Cipher import AES
 
 class VaultSecurity:
     def __init__(self, pin: str):
-        # Maida PIN din ya koma 32-byte encryption key ta hanyar SHA-256
-        self.key = hashlib.sha256(pin.encode()).digest()
+        # Maida PIN din ya koma 256-bit key
+        self.key = hashlib.sha256(pin.encode('utf-8')).digest()
+
+    def _xor_transform(self, data: bytes) -> bytes:
+        """Tsarin garkuwa mai amfani da Stream Cipher na asali a Python"""
+        key_len = len(self.key)
+        return bytes([b ^ self.key[i % key_len] for i, b in enumerate(data)])
 
     def encrypt_bytes(self, data: bytes) -> bytes:
-        """Saka garkuwa (Encrypt) a kan hotuna, bidiyo, ko saututtuka"""
-        cipher = AES.new(self.key, AES.MODE_EAX)
-        ciphertext, tag = cipher.encrypt_and_digest(data)
-        # Haɗa nonce, tag, da ciphertext waje ɗaya
-        return cipher.nonce + tag + ciphertext
+        """Garkame bayanai"""
+        encrypted = self._xor_transform(data)
+        return base64.b64encode(encrypted)
 
     def decrypt_bytes(self, encrypted_data: bytes) -> bytes:
-        """Cire garkuwa (Decrypt) idan aka shigar da PIN daidai"""
+        """Cire garkuwa"""
         try:
-            nonce = encrypted_data[:16]
-            tag = encrypted_data[16:32]
-            ciphertext = encrypted_data[32:]
-            cipher = AES.new(self.key, AES.MODE_EAX, nonce=nonce)
-            return cipher.decrypt_and_verify(ciphertext, tag)
+            raw_data = base64.b64decode(encrypted_data)
+            return self._xor_transform(raw_data)
         except Exception:
-            # Idan PIN ba daidai ba ne ko fayil din ya lalace
             return None
